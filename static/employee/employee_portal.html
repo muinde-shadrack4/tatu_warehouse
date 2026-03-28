@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DEPOT//OS — Employee Portal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@400;600;700&display=swap');
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0b0d12;--bg2:#10141e;--bg3:#161c2a;--bg4:#1d2436;
+      --border:#1f2840;--border2:#2c3655;
+      --text:#dce6f5;--text2:#7a8db0;--text3:#445070;
+      --accent:#3d8ef0;--accent2:#0f2f6a;
+      --green:#1fd880;--green2:#0a2e1c;
+      --amber:#f5a623;--amber2:#3a2606;
+      --red:#f04040;--red2:#3a0a0a;
+      --purple:#9f7bea;--purple2:#261a4e;
+      --cyan:#00d4e8;
+      --mono:'Share Tech Mono',monospace;
+      --sans:'Barlow',sans-serif;
+      --cond:'Barlow Condensed',sans-serif;
+    }
+    html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px}
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:var(--bg2)}
+    ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+    /* ── LAYOUT ── */
+    .shell{display:flex;height:100vh}
+
+    /* ── SIDEBAR ── */
+    .sidebar{
+      width:220px;min-width:220px;background:var(--bg2);
+      border-right:1px solid var(--border);
+      display:flex;flex-direction:column;
+    }
+    .logo-wrap{padding:24px 20px 20px;border-bottom:1px solid var(--border)}
+    .logo-tag{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--text3)}
+    .logo-name{font-family:var(--cond);font-size:26px;font-weight:700;letter-spacing:2px;margin-top:4px}
+    .logo-name span{color:var(--accent)}
+    .logo-sub{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;margin-top:4px}
+
+    .nav{flex:1;padding:16px 10px;overflow-y:auto}
+    .nav-section{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--text3);padding:14px 10px 6px}
+    .nav-item{
+      display:flex;align-items:center;gap:10px;
+      padding:10px 12px;border-radius:4px;cursor:pointer;
+      color:var(--text2);transition:all .18s;border:1px solid transparent;
+      margin-bottom:2px;font-size:12px;font-family:var(--mono);
+    }
+    .nav-item:hover{color:var(--text);background:var(--bg3);border-color:var(--border)}
+    .nav-item.active{color:var(--accent);background:var(--bg3);border-color:var(--border2);position:relative}
+    .nav-item.active::before{
+      content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+      width:3px;height:60%;background:var(--accent);border-radius:0 2px 2px 0;
+    }
+    .nav-ico{width:15px;height:15px;flex-shrink:0;opacity:.6}
+    .nav-item.active .nav-ico,.nav-item:hover .nav-ico{opacity:1}
+
+    .sidebar-foot{padding:14px 20px;border-top:1px solid var(--border);background:var(--bg)}
+    .emp-badge{
+      background:var(--purple2);border:1px solid var(--purple);
+      border-radius:4px;padding:8px 12px;margin-bottom:10px;
+    }
+    .emp-badge-name{font-size:13px;font-weight:600;color:var(--text)}
+    .emp-badge-role{font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:2px}
+    .sys-label{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:1px}
+    #sys-clock{font-family:var(--mono);font-size:11px;color:var(--text2);margin-top:4px}
+
+    /* ── MAIN ── */
+    .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+    .topbar{
+      height:56px;display:flex;align-items:center;justify-content:space-between;
+      padding:0 28px;border-bottom:1px solid var(--border);background:var(--bg2);
+    }
+    .tb-title{font-family:var(--cond);font-size:20px;font-weight:600;letter-spacing:1px}
+    .tb-right{display:flex;gap:10px;align-items:center}
+    .content{flex:1;overflow-y:auto;padding:24px 28px}
+
+    /* ── PAGES ── */
+    .page{display:none;animation:fadeIn .2s ease}
+    .page.active{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ── CLOCK PANEL ── */
+    .clock-panel{
+      background:var(--bg2);border:1px solid var(--border2);
+      border-radius:6px;padding:32px;text-align:center;
+      max-width:480px;margin:0 auto;position:relative;overflow:hidden;
+    }
+    .clock-panel::before{
+      content:'';position:absolute;top:0;left:20%;right:20%;height:1px;
+      background:linear-gradient(to right,transparent,var(--accent),transparent);
+    }
+    .clock-big{font-family:var(--mono);font-size:48px;color:var(--text);letter-spacing:4px;margin:20px 0}
+    .clock-date{font-family:var(--mono);font-size:12px;color:var(--text3);letter-spacing:2px;margin-bottom:24px}
+    .status-badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 20px;border-radius:20px;font-family:var(--mono);
+      font-size:11px;letter-spacing:1.5px;margin-bottom:28px;
+    }
+    .status-badge.in{background:var(--green2);border:1px solid var(--green);color:var(--green)}
+    .status-badge.out{background:var(--bg3);border:1px solid var(--border2);color:var(--text3)}
+    .sdot{width:8px;height:8px;border-radius:50%}
+    .status-badge.in .sdot{background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+    .status-badge.out .sdot{background:var(--text3)}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+    .clock-since{font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:24px}
+
+    .btn-clock{
+      padding:14px 40px;border-radius:4px;font-family:var(--mono);
+      font-size:12px;letter-spacing:2px;cursor:pointer;
+      transition:all .15s;border:none;text-transform:uppercase;
+      display:inline-block;
+    }
+    .btn-clock-in{background:var(--green);color:#000}
+    .btn-clock-in:hover{background:#2aff9a}
+    .btn-clock-out{background:var(--red);color:#fff}
+    .btn-clock-out:hover{background:#ff5555}
+    .btn-clock:disabled{opacity:.5;cursor:not-allowed}
+
+    /* ── CARDS / TABLES ── */
+    .card{background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:20px;margin-bottom:18px}
+    .sec-title{
+      font-family:var(--mono);font-size:11px;letter-spacing:2px;
+      color:var(--text2);text-transform:uppercase;margin-bottom:16px;
+      display:flex;align-items:center;gap:8px;
+    }
+    .sec-title::before{content:'';width:3px;height:14px;background:var(--accent);border-radius:2px}
+    .tbl-wrap{overflow-x:auto}
+    .tbl{width:100%;border-collapse:collapse;font-size:12px}
+    .tbl th{
+      text-align:left;padding:8px 12px;font-family:var(--mono);
+      font-size:9px;letter-spacing:2px;color:var(--text3);
+      border-bottom:1px solid var(--border2);
+    }
+    .tbl td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text2)}
+    .tbl tr:last-child td{border-bottom:none}
+    .tbl tr:hover td{background:var(--bg3)}
+    .empty{text-align:center;padding:40px;font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:1.5px}
+
+    /* ── PAYSLIP ── */
+    .payslip{
+      background:var(--bg2);border:1px solid var(--border2);
+      border-radius:6px;padding:28px;max-width:480px;margin:0 auto;
+    }
+    .pay-row{display:flex;justify-content:space-between;font-size:12px;padding:6px 0;font-family:var(--mono)}
+    .pay-row span:first-child{color:var(--text3)}
+    .pay-row span:last-child{color:var(--text2)}
+    .pay-total{
+      display:flex;justify-content:space-between;font-size:16px;font-weight:700;
+      color:var(--green);padding:12px 0 0;margin-top:8px;
+      border-top:1px solid var(--border2);font-family:var(--cond);
+    }
+    .pay-deduction span:last-child{color:var(--red)!important}
+    .sep{height:1px;background:var(--border);margin:12px 0}
+
+    /* ── METRICS ── */
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+    .metric{
+      background:var(--bg2);border:1px solid var(--border);
+      border-radius:4px;padding:16px;
+    }
+    .metric-lbl{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--text3)}
+    .metric-val{font-family:var(--cond);font-size:28px;font-weight:700;color:var(--text);margin:6px 0 2px}
+    .metric-sub{font-size:11px;color:var(--text3)}
+    .m-green{border-left:3px solid var(--green)}
+    .m-amber{border-left:3px solid var(--amber)}
+    .m-blue{border-left:3px solid var(--accent)}
+    .m-cyan{border-left:3px solid var(--cyan)}
+
+    /* ── BUTTONS ── */
+    .btn{
+      padding:7px 16px;border-radius:3px;border:1px solid var(--border2);
+      background:var(--bg3);color:var(--text2);cursor:pointer;
+      font-family:var(--mono);font-size:10px;letter-spacing:1.5px;
+      transition:all .15s;
+    }
+    .btn:hover{border-color:var(--accent);color:var(--accent)}
+    .btn-red{background:var(--red2);border-color:var(--red);color:var(--red)}
+
+    /* ── TOAST ── */
+    .toast{
+      position:fixed;bottom:28px;right:28px;
+      background:var(--bg2);border:1px solid var(--green);
+      color:var(--green);padding:10px 18px;border-radius:4px;
+      font-family:var(--mono);font-size:11px;z-index:300;display:none;
+    }
+
+    @media(max-width:700px){
+      .sidebar{width:56px;min-width:56px}
+      .logo-name,.logo-tag,.logo-sub,.nav-section,.nav-item span,.sidebar-foot .emp-badge,.sidebar-foot #sys-clock,.sys-label{display:none}
+      .nav-item{justify-content:center;padding:12px 0}
+      .g2{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo-wrap">
+      <div class="logo-tag">EMPLOYEE</div>
+      <div class="logo-name">DEPOT<span>//</span>OS</div>
+      <div class="logo-sub">TATU WAREHOUSE</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">MY WORKSPACE</div>
+      <div class="nav-item active" onclick="goTo('clock',this)">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="8" cy="8" r="7"/><path d="M8 4v4l3 2"/>
+        </svg>
+        <span>Clock In/Out</span>
+      </div>
+      <div class="nav-item" onclick="goTo('attendance',this)">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="2" width="14" height="13" rx="1"/><path d="M1 7h14M5 1v3M11 1v3"/>
+        </svg>
+        <span>My Attendance</span>
+      </div>
+      <div class="nav-item" onclick="goTo('payslip',this)">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="8" cy="8" r="7"/><path d="M8 4v8M6 6h3a2 2 0 010 4H6"/>
+        </svg>
+        <span>My Payslip</span>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="emp-badge">
+        <div class="emp-badge-name" id="emp-name">—</div>
+        <div class="emp-badge-role" id="emp-role">—</div>
+      </div>
+      <div class="sys-label">EMPLOYEE PORTAL</div>
+      <div id="sys-clock">--:--:--</div>
+      <button class="btn btn-red" style="width:100%;margin-top:8px;font-size:9px" onclick="logout()">LOGOUT</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <div class="tb-title" id="page-title">Clock In / Out</div>
+      <div class="tb-right">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--text3)" id="tb-shift">—</span>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- CLOCK PAGE -->
+      <div class="page active" id="page-clock">
+        <div class="clock-panel">
+          <div class="clock-big" id="live-clock">00:00:00</div>
+          <div class="clock-date" id="live-date">—</div>
+
+          <div class="status-badge out" id="status-badge">
+            <div class="sdot"></div>
+            <span id="status-text">NOT CLOCKED IN</span>
+          </div>
+
+          <div class="clock-since" id="clock-since"></div>
+
+          <button class="btn-clock btn-clock-in" id="clock-btn" onclick="toggleClock()">
+            CLOCK IN
+          </button>
+        </div>
+
+        <div style="max-width:480px;margin:20px auto 0">
+          <div class="g2">
+            <div class="metric m-green">
+              <div class="metric-lbl">Today's Hours</div>
+              <div class="metric-val" id="today-hours">0.00</div>
+              <div class="metric-sub">hours worked</div>
+            </div>
+            <div class="metric m-blue">
+              <div class="metric-lbl">This Period</div>
+              <div class="metric-val" id="period-hours">0.00</div>
+              <div class="metric-sub">total hours</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE PAGE -->
+      <div class="page" id="page-attendance">
+        <div class="card">
+          <div class="sec-title">My Attendance History</div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Date</th><th>Clock In</th><th>Clock Out</th><th>Hours</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="att-tbody">
+                <tr><td colspan="5" class="empty">LOADING...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYSLIP PAGE -->
+      <div class="page" id="page-payslip">
+        <div class="payslip">
+          <div class="sec-title">My Payslip — <span id="pay-period">—</span></div>
+          <div id="payslip-body">
+            <div class="empty">LOADING...</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  var State = { clocked: false, clockInTime: null, profile: null };
+
+  // ── Auth check ──────────────────────────────────────────────
+  fetch('/api/auth/me', {credentials:'include'})
+    .then(function(r){ return r.json(); })
+    .then(function(res) {
+      if (!res.success || res.data.role === 'admin') {
+        window.location.href = '/';
+      } else {
+        init();
+      }
+    })
+    .catch(function(){ window.location.href = '/'; });
+
+  function init() {
+    loadProfile();
+    loadClockStatus();
+    tickClock();
+    setInterval(tickClock, 1000);
+    setInterval(updateSince, 30000);
+  }
+
+  // ── Navigation ──────────────────────────────────────────────
+  var titles = {clock:'Clock In / Out', attendance:'My Attendance', payslip:'My Payslip'};
+  function goTo(page, el) {
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+    document.getElementById('page-'+page).classList.add('active');
+    if(el) el.classList.add('active');
+    document.getElementById('page-title').textContent = titles[page] || page;
+    if (page === 'attendance') loadAttendance();
+    if (page === 'payslip')    loadPayslip();
+  }
+
+  // ── Clock ───────────────────────────────────────────────────
+  function tickClock() {
+    var now  = new Date();
+    var ts   = now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    var ds   = now.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+    document.getElementById('live-clock').textContent = ts;
+    document.getElementById('live-date').textContent  = ds;
+    document.getElementById('sys-clock').textContent  = ts;
+    updateSince();
+  }
+
+  function updateSince() {
+    var el = document.getElementById('clock-since');
+    if (!State.clocked || !State.clockInTime) { el.textContent = ''; return; }
+    var mins = Math.floor((Date.now() - new Date(State.clockInTime).getTime()) / 60000);
+    var h    = Math.floor(mins/60), m = mins % 60;
+    el.textContent = 'On shift for: ' + h + 'h ' + m + 'm';
+  }
+
+  // ── Profile ─────────────────────────────────────────────────
+  function loadProfile() {
+    fetch('/api/portal/me', {credentials:'include'})
+      .then(function(r){ return r.json(); })
+      .then(function(res) {
+        if (!res.success) return;
+        var p = res.data;
+        State.profile = p;
+        document.getElementById('emp-name').textContent  = p.name || '—';
+        document.getElementById('emp-role').textContent  = p.role || '—';
+        document.getElementById('tb-shift').textContent  = p.shift || '—';
+        State.clocked      = p.clocked_in;
+        State.clockInTime  = p.clock_in_time;
+        updateClockUI();
+      });
+  }
+
+  function loadClockStatus() {
+    fetch('/api/portal/status', {credentials:'include'})
+      .then(function(r){ return r.json(); })
+      .then(function(res) {
+        if (!res.success) return;
+        State.clocked     = res.data.clocked_in;
+        State.clockInTime = res.data.clock_in_time;
+        updateClockUI();
+        loadTodayHours();
+        loadPeriodHours();
+      });
+  }
+
+  function updateClockUI() {
+    var badge = document.getElementById('status-badge');
+    var text  = document.getElementById('status-text');
+    var btn   = document.getElementById('clock-btn');
+
+    if (State.clocked) {
+      badge.className = 'status-badge in';
+      text.textContent = 'CLOCKED IN';
+      btn.className = 'btn-clock btn-clock-out';
+      btn.textContent = 'CLOCK OUT';
+    } else {
+      badge.className = 'status-badge out';
+      text.textContent = 'NOT CLOCKED IN';
+      btn.className = 'btn-clock btn-clock-in';
+      btn.textContent = 'CLOCK IN';
+    }
+    updateSince();
+  }
+
+  function toggleClock() {
+    var btn  = document.getElementById('clock-btn');
+    btn.disabled = true;
+    var url  = State.clocked ? '/api/portal/clock-out' : '/api/portal/clock-in';
+
+    fetch(url, {method:'POST', credentials:'include'})
+      .then(function(r){ return r.json(); })
+      .then(function(res) {
+        btn.disabled = false;
+        if (!res.success) { toast(res.error || 'Failed', 'error'); return; }
+        toast(res.data.message || (State.clocked ? 'Clocked out' : 'Clocked in'));
+        State.clocked     = !State.clocked;
+        State.clockInTime = State.clocked ? res.data.clock_in : null;
+        updateClockUI();
+        loadTodayHours();
+        loadPeriodHours();
+      })
+      .catch(function(){ btn.disabled = false; toast('Server error','error'); });
+  }
+
+  function loadTodayHours() {
+    var today = new Date().toISOString().slice(0,10);
+    fetch('/api/portal/attendance', {credentials:'include'})
+      .then(function(r){ return r.json(); })
+      .then(function(res) {
+        if (!res.success) return;
+        var todayH = 0;
+        res.data.forEach(function(r) {
+          if (r.date === today && r.hours) todayH += parseFloat(r.hours);
+        });
+        // Add current session if clocked in
+        if (State.clocked && State.clockInTime) {
+          todayH += (Date.now() - new Date(State.clockInTime).getTime()) / 3600000;
+        }
+        document.getElementById('today-hours').textContent = todayH.toFixed(2);
+      });
+  }
+
+  function loadPeriodHours() {
+    fetch('/api/portal/payslip', {credentials:'include'})
+      .then(function(r){ return r.json(); })
+      .then(function(res) {
+        if (!res.success) return;
+        document.getElementById('period-hours').textContent = (res.data.total_hours || 0).toFixed(2);
+      });
+  }
+
+  // ── Attendance ──────────────────────────────────────────────
+  function loadAttendance() {
+    fetch('/api/portal/attendance', {credentials:'include'})
+      .then(function(r){ return r.json(); })
+      .then(function(res) {
+        var tb = document.getElementById('att-tbody');
+        if (!res.success || !res.data.length) {
+          tb.innerHTML = '<tr><td colspan="5" class="empty">NO ATTENDANCE RECORDS YET</td></tr>';
+          return;
+        }
+        tb.innerHTML = res.data.map(function(r) {
+          var ci  = r.clock_in  ? fmtTime(r.clock_in)  : '—';
+          var co  = r.clock_out ? fmtTime(r.clock_out) : '—';
+          var hrs = r.hours     ? parseFloat(r.hours).toFixed(2)+'h' : '—';
+          var st  = r.clock_out
+            ? '<span style="color:var(--green);font-family:var(--mono);font-size:10px">COMPLETE</span>'
+            : '<span style="color:var(--amber);font-family:var(--mono);font-size:10px">ON SHIFT</span>';
+          return '<tr><td style="font-family:var(--mono);font-size:11px">'+r.date+'</td>' +
+            '<td style="color:var(--green);font-family:var(--mono);font-size:11px">'+ci+'</td>' +
+            '<td style="color:var(--red);font-family:var(--mono);font-size:11px">'+co+'</td>' +
+            '<td style="color:var(--cyan);font-family:var(--mono)">'+hrs+'</td>' +
+            '<td>'+st+'</td></tr>';
+        }).join('');
+      });
+  }
+
+  // ── Payslip ─────────────────────────────────────────────────
+  function loadPayslip() {
+    fetch('/api/portal/payslip', {credentials:'include'})
+      .then(function(r){ return r.json(); })
+      .then(function(res) {
+        var body = document.getElementById('payslip-body');
+        if (!res.success) { body.innerHTML='<div class="empty">ERROR LOADING PAYSLIP</div>'; return; }
+        var p = res.data;
+        document.getElementById('pay-period').textContent = p.period || '—';
+        body.innerHTML =
+          '<div class="pay-row"><span>Employee</span><span>'+p.name+'</span></div>' +
+          '<div class="pay-row"><span>Role</span><span>'+p.role+'</span></div>' +
+          '<div class="pay-row"><span>Hourly Rate</span><span>KES '+Number(p.hourly_rate).toLocaleString()+'/hr</span></div>' +
+          '<div class="pay-row"><span>Hours Worked</span><span>'+Number(p.total_hours).toFixed(2)+'h</span></div>' +
+          '<div class="sep"></div>' +
+          '<div class="pay-row"><span>Gross Pay</span><span>KES '+Number(p.gross).toLocaleString()+'</span></div>' +
+          '<div class="pay-row pay-deduction"><span>PAYE (15%)</span><span>- KES '+Number(p.paye).toLocaleString()+'</span></div>' +
+          '<div class="pay-row pay-deduction"><span>NHIF (2%)</span><span>- KES '+Number(p.nhif).toLocaleString()+'</span></div>' +
+          '<div class="pay-row pay-deduction"><span>NSSF (1%)</span><span>- KES '+Number(p.nssf).toLocaleString()+'</span></div>' +
+          '<div class="pay-total"><span>NET PAY</span><span>KES '+Number(p.net).toLocaleString()+'</span></div>';
+      });
+  }
+
+  // ── Logout ──────────────────────────────────────────────────
+  function logout() {
+    fetch('/api/auth/logout', {method:'POST', credentials:'include'})
+      .then(function(){ window.location.href = '/'; });
+  }
+
+  // ── Helpers ─────────────────────────────────────────────────
+  function fmtTime(iso) {
+    try {
+      return new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    } catch(e){ return iso; }
+  }
+
+  function toast(msg, type) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.borderColor = type==='error' ? 'var(--red)' : 'var(--green)';
+    t.style.color       = type==='error' ? 'var(--red)' : 'var(--green)';
+    t.style.display = 'block';
+    clearTimeout(t._t);
+    t._t = setTimeout(function(){ t.style.display='none'; }, 3000);
+  }
+</script>
+</body>
+</html>

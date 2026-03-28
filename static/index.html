@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DEPOT//OS — Tatu Warehouse Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo-wrap">
+      <div class="logo-tag">WMS v3.1</div>
+      <div class="logo-name">DEPOT<span class="logo-accent">//</span>OS</div>
+      <div class="logo-sub">TATU WAREHOUSE MGMT</div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-section">OPERATIONS</div>
+
+      <div class="nav-item active" onclick="goTo('dashboard',this)">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="1" width="6" height="6" rx="1"/>
+          <rect x="9" y="1" width="6" height="6" rx="1"/>
+          <rect x="1" y="9" width="6" height="6" rx="1"/>
+          <rect x="9" y="9" width="6" height="6" rx="1"/>
+        </svg>
+        <span>Dashboard</span>
+      </div>
+
+      <div class="nav-item" onclick="goTo('tracking',this)">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="8" cy="8" r="3"/>
+          <circle cx="8" cy="8" r="7"/>
+          <path d="M8 1v2M8 13v2M1 8h2M13 8h2"/>
+        </svg>
+        <span>Live Tracking</span>
+        <span class="nav-badge" id="nb-inv">0</span>
+      </div>
+
+      <div class="nav-item" onclick="goTo('inventory',this)">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="5" width="14" height="10" rx="1"/>
+          <path d="M5 5V4a3 3 0 016 0v1"/>
+          <path d="M1 9h14"/>
+        </svg>
+        <span>Inventory</span>
+      </div>
+
+      <div class="nav-item" onclick="goTo('orders',this)">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M2 2h2l2.5 7h6l2-5H5"/>
+          <circle cx="7" cy="13" r="1.5"/>
+          <circle cx="12" cy="13" r="1.5"/>
+        </svg>
+        <span>Orders</span>
+        <span class="nav-badge" id="nb-ord">0</span>
+      </div>
+
+      <div class="nav-item" onclick="goTo('receipts',this)">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="1" width="12" height="14" rx="1"/>
+          <path d="M5 6h6M5 9h6M5 12h3"/>
+        </svg>
+        <span>Receipts</span>
+      </div>
+
+      <div class="nav-section">WORKFORCE</div>
+
+      <div class="nav-item" onclick="goTo('employees',this)">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="8" cy="5" r="3"/>
+          <path d="M2 14c0-3 2.7-5 6-5s6 2 6 5"/>
+        </svg>
+        <span>Employees</span>
+        <span class="nav-badge" id="nb-emp">0</span>
+      </div>
+
+      <div class="nav-item" onclick="goTo('attendance',this)">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="2" width="14" height="13" rx="1"/>
+          <path d="M1 7h14M5 1v3M11 1v3"/>
+        </svg>
+        <span>Attendance</span>
+      </div>
+
+      <div class="nav-item" onclick="goTo('payroll',this)">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="8" cy="8" r="7"/>
+          <path d="M8 4v8M6 6h3a2 2 0 010 4H6"/>
+        </svg>
+        <span>Payroll</span>
+      </div>
+
+      <div class="nav-section">ANALYTICS</div>
+
+      <div class="nav-item" onclick="goTo('suppliers',this)">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M1 13L4 4h8l3 9H1z"/>
+          <path d="M4 9h8"/>
+        </svg>
+        <span>Suppliers</span>
+      </div>
+
+      <div class="nav-item" onclick="goTo('reports',this)">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M1 15V9h3v6H1zm4-5v5h3v-5H5zm4-4v9h3V6h-3z"/>
+        </svg>
+        <span>Reports</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="sys-status">
+        <div class="sdot"></div>
+        <div class="sys-label">SYSTEM ONLINE</div>
+      </div>
+      <div id="sys-clock">--:--:--</div>
+      <div class="sys-ver">DEPOT//OS v3.1.0 · TATU WH</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="tb-breadcrumb">DEPOT//OS /</div>
+        <div class="tb-title" id="page-title">Dashboard</div>
+      </div>
+      <div class="tb-right">
+        <div class="tb-clock" id="tb-clock"></div>
+        <button class="btn btn-export hidden" id="sec-btn" onclick="openSecondary()">EXPORT</button>
+        <button class="btn btn-primary" id="primary-btn" onclick="openPrimary()">+ NEW ITEM</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="g4">
+          <div class="metric m-blue">
+            <div class="metric-lbl">Total SKUs</div>
+            <div class="metric-val" id="d-skus">0</div>
+            <div class="metric-sub">warehouse items</div>
+          </div>
+          <div class="metric m-green">
+            <div class="metric-lbl">Active Orders</div>
+            <div class="metric-val" id="d-orders">0</div>
+            <div class="metric-sub">in progress</div>
+          </div>
+          <div class="metric m-purple">
+            <div class="metric-lbl">Employees</div>
+            <div class="metric-val" id="d-emp">0</div>
+            <div class="metric-sub">registered staff</div>
+          </div>
+          <div class="metric m-cyan">
+            <div class="metric-lbl">Receipts Issued</div>
+            <div class="metric-val" id="d-rec">0</div>
+            <div class="metric-sub">transactions</div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="sec-title">Recent Activity</div>
+            <div id="act-feed"><div class="empty">NO ACTIVITY YET</div></div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="sec-title">Floor Overview</div>
+              <div class="floor-stats">
+                <div class="floor-stat">
+                  <div class="floor-stat-lbl">OCCUPIED</div>
+                  <div class="floor-stat-val val-amber" id="d-occ">0</div>
+                </div>
+                <div class="floor-stat">
+                  <div class="floor-stat-lbl">FREE BINS</div>
+                  <div class="floor-stat-val val-green" id="d-free">24</div>
+                </div>
+                <div class="floor-stat">
+                  <div class="floor-stat-lbl">ON SHIFT</div>
+                  <div class="floor-stat-val val-purple" id="d-clocked">0</div>
+                </div>
+                <div class="floor-stat">
+                  <div class="floor-stat-lbl">LOW STOCK</div>
+                  <div class="floor-stat-val val-red" id="d-low">0</div>
+                </div>
+              </div>
+              <div class="chart-label">WEEKLY INBOUND (UNITS)</div>
+              <div class="chart-area">
+                <div class="bar-col"><div class="bar bar-mon"></div><div class="bar-lbl">MON</div></div>
+                <div class="bar-col"><div class="bar bar-tue"></div><div class="bar-lbl">TUE</div></div>
+                <div class="bar-col"><div class="bar bar-wed"></div><div class="bar-lbl">WED</div></div>
+                <div class="bar-col"><div class="bar bar-thu"></div><div class="bar-lbl">THU</div></div>
+                <div class="bar-col"><div class="bar bar-fri"></div><div class="bar-lbl">FRI</div></div>
+                <div class="bar-col"><div class="bar bar-sat"></div><div class="bar-lbl">SAT</div></div>
+                <div class="bar-col"><div class="bar bar-sun"></div><div class="bar-lbl">SUN</div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="sec-title">Recent Receipts</div>
+              <div id="d-rec-list"><div class="rec-empty">No receipts yet</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE TRACKING -->
+      <div class="page" id="page-tracking">
+        <div class="g2">
+          <div>
+            <div class="card">
+              <div class="sec-title">Warehouse Floor - Zone A-D (24 Bins)</div>
+              <div class="bin-map" id="bin-map"></div>
+              <div class="legend">
+                <div class="legend-item"><div class="legend-dot dot-free"></div><span>FREE</span></div>
+                <div class="legend-item"><div class="legend-dot dot-occ"></div><span>OCCUPIED</span></div>
+                <div class="legend-item"><div class="legend-dot dot-sel"></div><span>SELECTED</span></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="sec-title">Item Locator <span class="scan-blink"></span></div>
+              <div class="search-wrap">
+                <input class="fi search-fi" id="track-q" placeholder="Enter SKU or product name...">
+                <button class="btn btn-primary" onclick="trackSearch()">LOCATE</button>
+              </div>
+              <div class="track-info" id="track-result">
+                <span class="track-hint">Enter a SKU or name to locate item on floor map</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="sec-title">All Located Items</div>
+              <div class="tbl-wrap">
+                <table class="tbl">
+                  <thead><tr><th>SKU</th><th>Product</th><th>Bin</th><th>Qty</th><th>Last Updated</th></tr></thead>
+                  <tbody id="track-tbody"><tr><td colspan="5" class="empty">NO ITEMS</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVENTORY -->
+      <div class="page" id="page-inventory">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr><th>SKU</th><th>Product</th><th>Category</th><th>Bin</th><th>Qty / Stock</th><th>Unit Price</th><th>Supplier</th><th>Status</th><th>Storage Fee</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="inv-tbody"><tr><td colspan="10" class="empty">NO ITEMS - ADD YOUR FIRST SKU</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <div class="page" id="page-orders">
+        <div class="tabs">
+          <div class="tab active" onclick="ordTab('all',this)">All Orders</div>
+          <div class="tab" onclick="ordTab('inbound',this)">Inbound</div>
+          <div class="tab" onclick="ordTab('outbound',this)">Outbound</div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr><th>Order ID</th><th>Type</th><th>Party</th><th>Items</th><th>Value (KES)</th><th>Date</th><th>Status</th><th>Receipt</th></tr>
+            </thead>
+            <tbody id="ord-tbody"><tr><td colspan="8" class="empty">NO ORDERS LOGGED</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RECEIPTS -->
+      <div class="page" id="page-receipts">
+        <div class="g2">
+          <div>
+            <div class="card">
+              <div class="sec-title">All Receipts</div>
+              <div class="tbl-wrap">
+                <table class="tbl">
+                  <thead><tr><th>Receipt #</th><th>Order Ref</th><th>Party</th><th>Amount (KES)</th><th>Date</th><th>View</th></tr></thead>
+                  <tbody id="rec-tbody"><tr><td colspan="6" class="empty">NO RECEIPTS</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="sec-title">Receipt Preview</div>
+              <div id="rec-preview">
+                <div class="receipt-paper">
+                  <div class="rec-head">
+                    <div class="rec-logo">DEPOT//OS</div>
+                    <div class="rec-co">TATU WAREHOUSE MANAGEMENT SYSTEM<br>Nairobi, Kenya</div>
+                  </div>
+                  <div class="rec-placeholder">Select a receipt from the list to preview</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPLOYEES -->
+      <div class="page" id="page-employees">
+        <div class="g3" id="emp-grid">
+          <div class="empty span-full">NO EMPLOYEES REGISTERED - ADD WAREHOUSE STAFF</div>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE -->
+      <div class="page" id="page-attendance">
+        <div class="g2">
+          <div class="card">
+            <div class="sec-title">Clock In / Out - Today</div>
+            <div id="att-list"><div class="empty">NO EMPLOYEES</div></div>
+          </div>
+          <div class="card">
+            <div class="sec-title">Attendance Log</div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>Employee</th><th>Role</th><th>Clock In</th><th>Clock Out</th><th>Hours</th><th>Date</th></tr></thead>
+                <tbody id="att-log"><tr><td colspan="6" class="empty">NO RECORDS</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYROLL -->
+      <div class="page" id="page-payroll">
+        <div class="card">
+          <div class="sec-title sec-between">
+            <span class="sec-inner"><span class="sec-bar"></span>Automated Payroll - Current Period</span>
+            <button class="btn btn-green btn-sm" onclick="processPayroll()">PROCESS ALL</button>
+          </div>
+          <div id="payroll-list"><div class="empty">NO EMPLOYEES - REGISTER STAFF AND LOG ATTENDANCE TO GENERATE PAYROLL</div></div>
+        </div>
+        <div class="card">
+          <div class="sec-title">Payroll Summary</div>
+          <div class="g4 no-mb">
+            <div class="metric m-green"><div class="metric-lbl">Gross Total</div><div class="metric-val metric-sm" id="py-gross">KES 0</div></div>
+            <div class="metric m-red"><div class="metric-lbl">Total Deductions</div><div class="metric-val metric-sm" id="py-ded">KES 0</div></div>
+            <div class="metric m-cyan"><div class="metric-lbl">Net Payable</div><div class="metric-val metric-sm" id="py-net">KES 0</div></div>
+            <div class="metric m-amber"><div class="metric-lbl">Employees Paid</div><div class="metric-val" id="py-count">0</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUPPLIERS -->
+      <div class="page" id="page-suppliers">
+        <div class="g3" id="sup-grid">
+          <div class="empty span-full">NO SUPPLIERS REGISTERED</div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="page" id="page-reports">
+        <div class="g4">
+          <div class="metric m-blue"><div class="metric-lbl">Total Units</div><div class="metric-val" id="r-units">0</div><div class="metric-sub">in stock</div></div>
+          <div class="metric m-green"><div class="metric-lbl">Orders Done</div><div class="metric-val" id="r-done">0</div><div class="metric-sub">completed</div></div>
+          <div class="metric m-cyan"><div class="metric-lbl">Revenue</div><div class="metric-val metric-md" id="r-rev">KES 0</div></div>
+          <div class="metric m-red"><div class="metric-lbl">Out of Stock</div><div class="metric-val" id="r-oos">0</div><div class="metric-sub">items</div></div>
+        </div>
+        <div class="card">
+          <div class="sec-title">Inventory by Category</div>
+          <table class="tbl">
+            <thead><tr><th>Category</th><th>SKUs</th><th>Total Units</th><th>Low Stock</th><th>Value (KES)</th></tr></thead>
+            <tbody id="cat-tbody"><tr><td colspan="5" class="empty">NO DATA</td></tr></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="sec-title">Staff Summary</div>
+          <table class="tbl">
+            <thead><tr><th>Role</th><th>Count</th><th>Total Hours</th><th>Est. Payroll (KES)</th></tr></thead>
+            <tbody id="staff-tbody"><tr><td colspan="4" class="empty">NO STAFF DATA</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- MODALS -->
+<div class="overlay" id="m-inv">
+  <div class="modal">
+    <div class="modal-head"><span class="modal-title">Add Inventory Item</span><span class="modal-close" onclick="cm('m-inv')">&#10005;</span></div>
+    <div class="modal-body">
+      <div class="fr"><div class="fg"><label class="fl">SKU</label><input class="fi" id="i-sku" placeholder="e.g. SKU-001"></div><div class="fg"><label class="fl">Product Name</label><input class="fi" id="i-name" placeholder="Product name"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Category</label><input class="fi" id="i-cat" placeholder="e.g. Electronics"></div><div class="fg"><label class="fl">Bin Location</label><input class="fi" id="i-bin" placeholder="e.g. A-01"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Quantity</label><input class="fi" id="i-qty" type="number" placeholder="0" min="0"></div><div class="fg"><label class="fl">Restock Threshold</label><input class="fi" id="i-thresh" type="number" placeholder="10" min="0"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Unit Price (KES)</label><input class="fi" id="i-price" type="number" placeholder="0" min="0"></div><div class="fg"><label class="fl">Supplier</label><input class="fi" id="i-sup" placeholder="Supplier name"></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="cm('m-inv')">CANCEL</button><button class="btn btn-primary" onclick="addInventory()">ADD ITEM</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="m-ord">
+  <div class="modal">
+    <div class="modal-head"><span class="modal-title">New Order</span><span class="modal-close" onclick="cm('m-ord')">&#10005;</span></div>
+    <div class="modal-body">
+      <div class="fr">
+        <div class="fg"><label class="fl">Order Type</label><select class="fi" id="o-type"><option value="inbound">Inbound</option><option value="outbound">Outbound</option></select></div>
+        <div class="fg"><label class="fl">Party Name</label><input class="fi" id="o-party" placeholder="Company or customer name"></div>
+      </div>
+      <div class="fr"><div class="fg"><label class="fl">Items Description</label><input class="fi" id="o-items" placeholder="e.g. 50x Widget A"></div><div class="fg"><label class="fl">Order Value (KES)</label><input class="fi" id="o-val" type="number" placeholder="0" min="0"></div></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Status</label><select class="fi" id="o-status"><option value="pending">Pending</option><option value="processing">Processing</option><option value="completed">Completed</option></select></div>
+        <div class="fg"><label class="fl">Auto-Generate Receipt</label><select class="fi" id="o-genrec"><option value="yes">Yes (on completion)</option><option value="no">No</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="cm('m-ord')">CANCEL</button><button class="btn btn-primary" onclick="addOrder()">LOG ORDER</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="m-emp">
+  <div class="modal">
+    <div class="modal-head"><span class="modal-title">Register Employee</span><span class="modal-close" onclick="cm('m-emp')">&#10005;</span></div>
+    <div class="modal-body">
+      <div class="fr"><div class="fg"><label class="fl">Full Name</label><input class="fi" id="e-name" placeholder="Full name"></div><div class="fg"><label class="fl">Employee ID</label><input class="fi" id="e-id" placeholder="EMP-001"></div></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Role / Position</label><select class="fi" id="e-role"><option>Warehouse Worker</option><option>Forklift Operator</option><option>Stock Controller</option><option>Supervisor</option><option>Loading Crew</option><option>Security</option><option>Manager</option><option>Logistics Coordinator</option></select></div>
+        <div class="fg"><label class="fl">Assigned Bay / Zone</label><input class="fi" id="e-bay" placeholder="Bay 3 / Zone A"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Hourly Rate (KES)</label><input class="fi" id="e-rate" type="number" placeholder="250" min="0"></div>
+        <div class="fg"><label class="fl">Shift</label><select class="fi" id="e-shift"><option>Day (06:00-14:00)</option><option>Afternoon (14:00-22:00)</option><option>Night (22:00-06:00)</option></select></div>
+      </div>
+      <div class="fr"><div class="fg"><label class="fl">Phone</label><input class="fi" id="e-phone" placeholder="+254 7XX XXX XXX"></div><div class="fg"><label class="fl">National ID</label><input class="fi" id="e-nid" placeholder="ID number"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Portal Username</label><input class="fi" id="e-username" placeholder="e.g. john.mwangi"></div><div class="fg"><label class="fl">Portal Password</label><input class="fi" id="e-password" type="password" placeholder="Min 6 characters"></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="cm('m-emp')">CANCEL</button><button class="btn btn-primary" onclick="addEmployee()">REGISTER</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="m-sup">
+  <div class="modal">
+    <div class="modal-head"><span class="modal-title">Register Supplier</span><span class="modal-close" onclick="cm('m-sup')">&#10005;</span></div>
+    <div class="modal-body">
+      <div class="fr"><div class="fg"><label class="fl">Company Name</label><input class="fi" id="s-name" placeholder="Company name"></div><div class="fg"><label class="fl">Contact Person</label><input class="fi" id="s-contact" placeholder="Full name"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Email</label><input class="fi" id="s-email" placeholder="email@company.com"></div><div class="fg"><label class="fl">Category / Products</label><input class="fi" id="s-cat" placeholder="e.g. Electronics"></div></div>
+      <div class="fg"><label class="fl">Phone</label><input class="fi" id="s-phone" placeholder="+254 7XX XXX XXX"></div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="cm('m-sup')">CANCEL</button><button class="btn btn-primary" onclick="addSupplier()">REGISTER</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

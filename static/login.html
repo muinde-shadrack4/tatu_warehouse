@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DEPOT//OS — Login</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@400;600;700&display=swap');
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0b0d12;--bg2:#10141e;--bg3:#161c2a;
+      --border:#1f2840;--border2:#2c3655;
+      --text:#dce6f5;--text2:#7a8db0;--text3:#445070;
+      --accent:#3d8ef0;--accent2:#0f2f6a;
+      --green:#1fd880;--red:#f04040;
+      --mono:'Share Tech Mono',monospace;
+      --cond:'Barlow Condensed',sans-serif;
+    }
+    html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--mono)}
+    body{display:flex;align-items:center;justify-content:center;min-height:100vh}
+
+    .wrap{width:100%;max-width:420px;padding:20px}
+
+    .logo{text-align:center;margin-bottom:40px}
+    .logo-name{font-family:var(--cond);font-size:36px;font-weight:700;letter-spacing:3px}
+    .logo-name span{color:var(--accent)}
+    .logo-sub{font-size:10px;color:var(--text3);letter-spacing:3px;margin-top:6px}
+
+    .card{
+      background:var(--bg2);border:1px solid var(--border2);
+      border-radius:6px;padding:32px;
+      box-shadow:0 20px 60px rgba(0,0,0,.5);
+      position:relative;overflow:hidden;
+    }
+    .card::before{
+      content:'';position:absolute;top:0;left:20%;right:20%;height:1px;
+      background:linear-gradient(to right,transparent,var(--accent),transparent);
+    }
+
+    .card-title{
+      font-size:11px;letter-spacing:2px;color:var(--text2);
+      text-transform:uppercase;margin-bottom:24px;text-align:center;
+    }
+
+    .tabs{display:flex;gap:8px;margin-bottom:24px}
+    .tab{
+      flex:1;padding:8px;text-align:center;cursor:pointer;
+      border:1px solid var(--border);border-radius:3px;
+      font-size:10px;letter-spacing:1.5px;color:var(--text3);
+      transition:all .15s;
+    }
+    .tab.active{border-color:var(--accent);color:var(--accent);background:var(--accent2)}
+    .tab:hover:not(.active){color:var(--text2);border-color:var(--border2)}
+
+    .field{margin-bottom:16px}
+    label{display:block;font-size:10px;letter-spacing:1px;color:var(--text3);margin-bottom:6px}
+    input{
+      width:100%;padding:10px 14px;
+      background:var(--bg3);border:1px solid var(--border);border-radius:3px;
+      color:var(--text);font-family:var(--mono);font-size:13px;
+      transition:border-color .15s;outline:none;
+    }
+    input:focus{border-color:var(--accent)}
+
+    .btn{
+      width:100%;padding:12px;margin-top:8px;
+      background:var(--accent2);border:1px solid var(--accent);
+      color:var(--accent);font-family:var(--mono);font-size:11px;
+      letter-spacing:2px;cursor:pointer;border-radius:3px;
+      transition:all .15s;text-transform:uppercase;
+    }
+    .btn:hover{background:var(--accent);color:#fff}
+    .btn:active{transform:scale(.98)}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+
+    .error{
+      background:rgba(240,64,64,.1);border:1px solid var(--red);
+      color:var(--red);padding:10px 14px;border-radius:3px;
+      font-size:11px;letter-spacing:.5px;margin-bottom:16px;
+      display:none;
+    }
+    .error.show{display:block}
+
+    .footer{text-align:center;margin-top:20px;font-size:10px;color:var(--text3);letter-spacing:1px}
+
+    .dot{
+      width:8px;height:8px;border-radius:50%;
+      background:var(--green);box-shadow:0 0 8px var(--green);
+      display:inline-block;margin-right:6px;
+      animation:pulse 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">
+    <div class="logo-name">DEPOT<span>//</span>OS</div>
+    <div class="logo-sub">TATU WAREHOUSE MANAGEMENT</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">System Access</div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="setRole('admin',this)">Admin</div>
+      <div class="tab" onclick="setRole('employee',this)">Employee</div>
+    </div>
+
+    <div class="error" id="err"></div>
+
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="username" placeholder="Enter username" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter password" autocomplete="current-password"
+             onkeydown="if(event.key==='Enter')login()">
+    </div>
+
+    <button class="btn" id="login-btn" onclick="login()">LOGIN</button>
+  </div>
+
+  <div class="footer">
+    <span class="dot"></span>DEPOT//OS v3.1.0 · TATU WH
+  </div>
+</div>
+
+<script>
+  var role = 'admin';
+
+  function setRole(r, el) {
+    role = r;
+    document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+    el.classList.add('active');
+    document.getElementById('err').classList.remove('show');
+  }
+
+  function login() {
+    var username = document.getElementById('username').value.trim();
+    var password = document.getElementById('password').value.trim();
+    var btn      = document.getElementById('login-btn');
+    var errEl    = document.getElementById('err');
+
+    if (!username || !password) {
+      errEl.textContent = 'Username and password required';
+      errEl.classList.add('show');
+      return;
+    }
+
+    btn.disabled    = true;
+    btn.textContent = 'LOGGING IN...';
+    errEl.classList.remove('show');
+
+    fetch('/api/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      credentials: 'include',
+      body: JSON.stringify({username: username, password: password})
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(res) {
+      if (!res.success) {
+        errEl.textContent = res.error || 'Login failed';
+        errEl.classList.add('show');
+        btn.disabled    = false;
+        btn.textContent = 'LOGIN';
+        return;
+      }
+      // Redirect based on actual role returned
+      if (res.data.role === 'admin') {
+        window.location.href = '/admin';
+      } else {
+        window.location.href = '/employee';
+      }
+    })
+    .catch(function() {
+      errEl.textContent = 'Server error — is the server running?';
+      errEl.classList.add('show');
+      btn.disabled    = false;
+      btn.textContent = 'LOGIN';
+    });
+  }
+</script>
+</body>
+</html>
